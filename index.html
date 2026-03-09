@@ -6,55 +6,112 @@
 <style>
 
 body{
-    font-family: Arial, sans-serif;
-    background:#f4f6f8;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     display:flex;
     justify-content:center;
     align-items:center;
-    height:100vh;
+    min-height:100vh;
+    margin: 0;
+    padding: 20px;
 }
 
 .container{
     background:white;
-    padding:30px;
-    border-radius:10px;
-    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    padding:40px;
+    border-radius:16px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.2);
     text-align:center;
-    width:450px;
+    width:500px;
+    max-width: 100%;
 }
 
 h2{
-    margin-bottom:20px;
+    margin-bottom:10px;
+    color:#333;
+    font-size:28px;
 }
 
-input{
+.subtitle{
+    color:#666;
+    font-size:14px;
+    margin-bottom:30px;
+}
+
+.input-section{
+    margin-bottom:25px;
+    padding:20px;
+    background:#f8f9fa;
+    border-radius:10px;
+}
+
+input[type="file"]{
     margin-bottom:15px;
+    padding:10px;
+    border:2px dashed #ccc;
+    border-radius:8px;
+    width:100%;
+    cursor:pointer;
+    transition: border-color 0.3s;
+}
+
+input[type="file"]:hover{
+    border-color:#667eea;
 }
 
 button{
-    background:#007BFF;
     color:white;
     border:none;
-    padding:10px 20px;
-    border-radius:5px;
+    padding:12px 24px;
+    border-radius:8px;
     cursor:pointer;
     font-size:16px;
+    margin:5px;
+    transition: all 0.3s ease;
+    font-weight:600;
 }
 
-button:hover{
-    background:#0056b3;
+.btn-primary{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary{
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.btn-secondary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 15px rgba(245, 87, 108, 0.4);
 }
 
 img{
-    margin-top:20px;
+    margin-top:15px;
     max-width:100%;
     border-radius:8px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
 }
 
 .loading{
-    margin-top:10px;
-    color:#555;
+    margin-top:15px;
+    color:#667eea;
     display:none;
+    font-weight:600;
+}
+
+.result-section{
+    margin-top:30px;
+}
+
+h3{
+    color:#555;
+    font-size:18px;
+    margin-top:25px;
+    margin-bottom:10px;
 }
 
 </style>
@@ -66,22 +123,33 @@ img{
 <div class="container">
 
 <h2>😷 Face Mask Detection</h2>
+<p class="subtitle">Upload an image to detect face masks automatically</p>
 
-<input type="file" id="imageInput" accept="image/*">
+<h4 style="color: #f5576c;">Kindly wait for 3-5 sec during inferencing...</h4>
 
-<br>
-
-<button onclick="uploadImage()">Detect Mask</button>
-
-<div class="loading" id="loading">
-Processing image...
+<div class="input-section">
+    <input type="file" id="imageInput" accept="image/*">
+    
+    <button class="btn-secondary" onclick="downloadSample()">
+        📥 Download Sample Image
+    </button>
+    
+    <button class="btn-primary" onclick="uploadImage()">
+        🔍 Detect Mask
+    </button>
 </div>
 
-<h3>Preview</h3>
-<img id="previewImage">
+<div class="loading" id="loading">
+    ⏳ Processing image...
+</div>
 
-<h3>Detection Result</h3>
-<img id="resultImage">
+<div class="result-section">
+    <h3>Preview</h3>
+    <img id="previewImage">
+
+    <h3>Detection Result</h3>
+    <img id="resultImage">
+</div>
 
 </div>
 
@@ -96,6 +164,15 @@ input.onchange = () => {
     preview.src = URL.createObjectURL(file);
   }
 };
+
+function downloadSample(){
+  const link = document.createElement('a');
+  link.href = '97-with-mask.jpg';
+  link.download = '97-with-mask.jpg';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
 
 async function uploadImage(){
 
@@ -134,7 +211,7 @@ async function uploadImage(){
     );
 
     const result = await response.json();
-
+    console.log(`Confidence: ${result.outputs[0].predictions.predictions[0].confidence}`);
     const outputBase64 = result.outputs[0].output_image.value;
 
     document.getElementById("resultImage").src =
