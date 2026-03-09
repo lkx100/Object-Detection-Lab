@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Face Mask Detection</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    text-align:center;
+    width:450px;
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+input{
+    margin-bottom:15px;
+}
+
+button{
+    background:#007BFF;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+img{
+    margin-top:20px;
+    max-width:100%;
+    border-radius:8px;
+}
+
+.loading{
+    margin-top:10px;
+    color:#555;
+    display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>😷 Face Mask Detection</h2>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<br>
+
+<button onclick="uploadImage()">Detect Mask</button>
+
+<div class="loading" id="loading">
+Processing image...
+</div>
+
+<h3>Preview</h3>
+<img id="previewImage">
+
+<h3>Detection Result</h3>
+<img id="resultImage">
+
+</div>
+
+<script>
+
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("previewImage");
+
+input.onchange = () => {
+  const file = input.files[0];
+  if(file){
+    preview.src = URL.createObjectURL(file);
+  }
+};
+
+async function uploadImage(){
+
+  const file = input.files[0];
+
+  if(!file){
+    alert("Please select an image");
+    return;
+  }
+
+  document.getElementById("loading").style.display="block";
+
+  const reader = new FileReader();
+
+  reader.onload = async function(){
+
+    const base64Image = reader.result.split(',')[1];
+
+    const response = await fetch(
+      "https://serverless.roboflow.com/testing-coco-i5ag9/workflows/detect-count-and-visualize",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          api_key:"sCFRUL48smMvzq9jEk0w",
+          inputs:{
+            image:{
+              type:"base64",
+              value:base64Image
+            }
+          }
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    const outputBase64 = result.outputs[0].output_image.value;
+
+    document.getElementById("resultImage").src =
+      "data:image/jpeg;base64," + outputBase64;
+
+    document.getElementById("loading").style.display="none";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>
